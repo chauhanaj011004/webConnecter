@@ -1,15 +1,29 @@
-
- const authAdmin = (req,res,next)=>{
-    console.log("Admin auth middleware checked!!")
-    const token = "Khulja"
-    const isadminAuthorized = token === "Khulja1";
-    if(!isadminAuthorized)
-        {
-            res.send("Admin is not authorized");
-        } 
-    else{
-        next();
+const User =require("../model/user")
+const jwt =require("jsonwebtoken");
+ const userAuth = async (req,res,next)=>{
+   try{
+    const {token} =req.cookies;
+    if(!token)
+    {
+      return res.status(401).send("Please logIn")
     }
+    const decodedObj =  jwt.verify(token,"Ajay@123");
+    const {_id} = decodedObj;
+    const user = await User.findById(_id);
+    if(!user){
+        throw new Error("user not founnd!!Aj ")
+    }
+    req.user=user;
+    
+    next()
+   }
+   catch(e){
+      return res.status(501).json({
+        success:false,
+        message:"auth middlse problem",
+        errorMessage:e.message,
+      })
+   }
 }
 
-module.exports ={authAdmin}
+module.exports = {userAuth}
